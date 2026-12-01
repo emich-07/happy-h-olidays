@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>VIP Advent Calendar</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap');
+
+    body {
+      background-image: url('bg.jpg'); 
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: white;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      padding: 40px 20px;
+      margin: 0;
+    }
+
+    h1 {
+      color: #06402b;
+      text-transform: none; 
+      letter-spacing: 2px;
+      font-size: 52px; 
+      font-family: 'Playfair Display', serif; 
+      text-shadow: 0 4px 10px rgba(0,0,0, 0.9), 0 0 20px rgba(212, 175, 55, 0.6);
+      margin-bottom: 50px;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(6, 140px);
+      gap: 25px;
+      justify-content: center;
+    }
+
+    .door {
+      width: 140px;
+      height: 140px;
+      position: relative; 
+      border-radius: 12px;
+      overflow: hidden; 
+      box-shadow: 0 15px 25px rgba(0,0,0,0.8), inset 0 0 0 2px #d4af37;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      background: #111;
+    }
+
+    .door.locked {
+      filter: grayscale(0.9) brightness(0.5);
+      cursor: not-allowed;
+    }
+    .door.locked:hover { transform: none; }
+    .door:hover:not(.locked) {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 20px 35px rgba(0,0,0,0.9), inset 0 0 0 2px #f1c40f;
+    }
+
+    /* Текст сюрприза */
+    .content {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #0a3a2a 0%, #041d14 100%);
+      color: #f1c40f; 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      box-sizing: border-box;
+      font-size: 15px; 
+      font-weight: 700; 
+      line-height: 1.3;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
+      z-index: 1; 
+    }
+
+    /* --- КОНТЕЙНЕР ДЛЯ SVG БАНТА --- */
+    .ribbon-container {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; 
+      z-index: 30; 
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .bow-svg {
+      width: 90%; height: 90%;
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,0.6));
+    }
+
+    /* Анимация лент при развязывании */
+    .ribbon-vertical { transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease; }
+    .ribbon-horizontal { transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease; }
+    .bow-loops { transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease; }
+
+    .door.opened .ribbon-vertical { transform: translateY(-100px); opacity: 0; }
+    .door.opened .ribbon-horizontal { transform: translateX(100px); opacity: 0; }
+    .door.opened .bow-loops { transform: scale(0.5) translateY(50px); opacity: 0; }
+
+    /* Холст для стирания */
+    .scratch-canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Merry Christmas, honey</h1>
+  <div class="calendar" id="calendar"></div>
+
+  <script>
+    const isAdult = confirm("WARNING: This content contains 18+ material. Are you 18 or older?");
+    
+    if (!isAdult) {
+      document.body.innerHTML = "<h1 style='color:white; text-align:center; margin-top:50px;'>Access Denied (18+)</h1>";
+    } else {
+      const calendar = document.getElementById('calendar');
+
+      const bowSVG = `
+        <svg class="bow-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ribV" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#660000"/>
+              <stop offset="20%" stop-color="#ff1a1a"/>
+              <stop offset="50%" stop-color="#b30000"/>
+              <stop offset="80%" stop-color="#ff1a1a"/>
+              <stop offset="100%" stop-color="#4d0000"/>
+            </linearGradient>
+            <linearGradient id="ribH" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#660000"/>
+              <stop offset="20%" stop-color="#ff1a1a"/>
+              <stop offset="50%" stop-color="#b30000"/>
+              <stop offset="80%" stop-color="#ff1a1a"/>
+              <stop offset="100%" stop-color="#4d0000"/>
+            </linearGradient>
+            <radialGradient id="bowGradL" cx="70%" cy="50%" r="60%">
+              <stop offset="0%" stop-color="#ff3333"/>
+              <stop offset="70%" stop-color="#990000"/>
+              <stop offset="100%" stop-color="#4d0000"/>
+            </radialGradient>
+            <radialGradient id="bowGradR" cx="30%" cy="50%" r="60%">
+              <stop offset="0%" stop-color="#ff3333"/>
+              <stop offset="70%" stop-color="#990000"/>
+              <stop offset="100%" stop-color="#4d0000"/>
+            </radialGradient>
+            <radialGradient id="knotGrad" cx="40%" cy="40%" r="50%">
+              <stop offset="0%" stop-color="#ff4d4d"/>
+              <stop offset="60%" stop-color="#b30000"/>
+              <stop offset="100%" stop-color="#4d0000"/>
+            </radialGradient>
+          </defs>
+
+          <g class="ribbon-vertical">
+            <rect x="44" y="0" width="12" height="100" fill="url(#ribV)"/>
+          </g>
+          <g class="ribbon-horizontal">
+            <rect x="0" y="44" width="100" height="12" fill="url(#ribH)"/>
+          </g>
+          <g class="bow-loops">
+            <path d="M 45 50 L 15 90 Q 10 95 15 98 L 35 98 Q 25 80 50 55 Z" fill="url(#bowGradL)" filter="drop-shadow(2px 4px 4px rgba(0,0,0,0.5))"/>
+            <path d="M 55 50 L 85 90 Q 90 95 85 98 L 65 98 Q 75 80 50 55 Z" fill="url(#bowGradR)" filter="drop-shadow(-2px 4px 4px rgba(0,0,0,0.5))"/>
+            <path d="M 48 50 C 5 20, 5 80, 48 55 C 20 55, 20 45, 48 50 Z" fill="url(#bowGradL)" filter="drop-shadow(3px 4px 5px rgba(0,0,0,0.6))"/>
+            <path d="M 20 40 Q 35 48 45 50" stroke="rgba(255,255,255,0.4)" stroke-width="2" fill="none"/>
+            <path d="M 52 50 C 95 20, 95 80, 52 55 C 80 55, 80 45, 52 50 Z" fill="url(#bowGradR)" filter="drop-shadow(-3px 4px 5px rgba(0,0,0,0.6))"/>
+            <path d="M 80 40 Q 65 48 55 50" stroke="rgba(255,255,255,0.4)" stroke-width="2" fill="none"/>
+            <rect x="42" y="40" width="16" height="20" rx="4" fill="url(#knotGrad)" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.8))"/>
+            <path d="M 44 42 Q 50 46 56 42" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" fill="none"/>
+          </g>
+        </svg>
+      `;
+
+      // ОБНОВЛЕННЫЙ СПИСОК ПОДАРКОВ ДЛЯ ВТОРОЙ МОДЕЛИ
+      const surprises = [
+        "1. Photo: your name written on my chest",
+        "2. Exclusive private session + 15 minutes of free control over my toy",
+        "3. A mention in my Telegram channel",
+        "4. Photo in lingerie",
+        "5. A discount for my club",
+        "6. A request of your (the member’s) choice—within reason",
+        "7. A hot photo",
+        "8. A 1-minute video",
+        "9. 10 days of free access to my Telegram channel",
+        "10. A recording of a private session at no extra cost",
+        "11. 5 minutes of free control over my toy",
+        "12. A discount for my Snapchat",
+        "13. Choice of show: oil show or \"wet\" show",
+        "14. Stylist role (choosing my outfit for the next day’s show)",
+        "15. A 20-minute Telegram call",
+        "16. A discount for my \"Lord\" or \"Prince\" fan club tiers",
+        "17. A lovely compliment",
+        "18. Merry Christmas"
+      ];
+
+      const doorWidth = 140;
+      const doorHeight = 140;
+
+      // Получаем текущую дату
+      const today = new Date();
+      const currentMonth = today.getMonth() + 1; 
+      const currentDay = today.getDate();
+
+      for (let i = 1; i <= 18; i++) {
+        const door = document.createElement('div');
+        door.className = 'door';
+        
+        // Логика блокировки (6 декабря - первое окошко)
+        let isLocked = false;
+        if (currentMonth !== 12 || currentDay < (5 + i)) {
+          isLocked = true;
+          door.classList.add('locked');
+        }
+
+        const content = document.createElement('div');
+        content.className = 'content';
+        content.textContent = surprises[i - 1]; 
+        door.appendChild(content);
+        
+        const ribbonContainer = document.createElement('div');
+        ribbonContainer.className = 'ribbon-container';
+        
+        if (isLocked) {
+          ribbonContainer.innerHTML = `<div style="position:absolute; top:15px; width:100%; text-align:center; font-size:45px;">🔒</div>`;
+        } else {
+          ribbonContainer.innerHTML = bowSVG; 
+        }
+        door.appendChild(ribbonContainer);
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'scratch-canvas';
+        canvas.width = doorWidth; 
+        canvas.height = doorHeight;
+        
+        const ctx = canvas.getContext('2d');
+        
+        const gradient = ctx.createLinearGradient(0, 0, doorWidth, doorHeight);
+        gradient.addColorStop(0, '#fdfbf7'); 
+        gradient.addColorStop(0.5, '#f4ebd8'); 
+        gradient.addColorStop(1, '#e2d2b5'); 
+        
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, doorWidth, doorHeight);
+        
+        ctx.fillStyle = '#a67c00'; 
+        ctx.font = 'bold 55px "Playfair Display", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(i, doorWidth / 2, doorHeight / 2 + 5);
+
+        let isDrawing = false;
+        let isOpened = false;
+
+        const isOpenedBefore = localStorage.getItem('door_' + i);
+        if (isOpenedBefore) {
+          ctx.clearRect(0, 0, doorWidth, doorHeight); 
+          door.classList.add('opened'); 
+          isOpened = true;
+        }
+
+        const erase = (e) => {
+          if (!isDrawing) return;
+          const rect = canvas.getBoundingClientRect();
+          const x = (e.clientX || e.touches[0].clientX) - rect.left;
+          const y = (e.clientY || e.touches[0].clientY) - rect.top;
+          
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath();
+          ctx.arc(x, y, 20, 0, Math.PI * 2); 
+          ctx.fill();
+        };
+
+        const handleStart = (e) => {
+          if (isLocked) return;
+          if (!isOpened) {
+            isOpened = true;
+            door.classList.add('opened'); 
+            localStorage.setItem('door_' + i, 'opened');
+            return; 
+          }
+          isDrawing = true; 
+          erase(e); 
+        };
+
+        canvas.addEventListener('mousedown', handleStart);
+        canvas.addEventListener('mousemove', erase);
+        canvas.addEventListener('mouseup', () => isDrawing = false);
+        canvas.addEventListener('mouseleave', () => isDrawing = false);
+        
+        canvas.addEventListener('touchstart', (e) => { 
+          handleStart(e);
+          if (isDrawing) e.preventDefault(); 
+        });
+        canvas.addEventListener('touchmove', (e) => { erase(e); e.preventDefault(); });
+        canvas.addEventListener('touchend', () => isDrawing = false);
+
+        door.appendChild(canvas);
+        calendar.appendChild(door);
+      }
+    }
+  </script>
+</body>
+</html>
