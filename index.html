@@ -47,7 +47,6 @@
     }
 
     .door.locked {
-      filter: grayscale(0.9) brightness(0.5);
       cursor: not-allowed;
     }
     .door.locked:hover { transform: none; }
@@ -56,7 +55,6 @@
       box-shadow: 0 20px 35px rgba(0,0,0,0.9), inset 0 0 0 2px #f1c40f;
     }
 
-    /* Текст сюрприза */
     .content {
       position: absolute;
       top: 0; left: 0;
@@ -77,7 +75,7 @@
       z-index: 1; 
     }
 
-    /* --- КОНТЕЙНЕР ДЛЯ SVG БАНТА --- */
+    /* --- КОНТЕЙНЕР ДЛЯ БАНТА --- */
     .ribbon-container {
       position: absolute;
       top: 0; left: 0;
@@ -94,7 +92,7 @@
       filter: drop-shadow(0 8px 10px rgba(0,0,0,0.6));
     }
 
-    /* Анимация лент при развязывании */
+    /* Анимация развязывания банта */
     .ribbon-vertical { transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease; }
     .ribbon-horizontal { transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease; }
     .bow-loops { transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease; }
@@ -103,7 +101,17 @@
     .door.opened .ribbon-horizontal { transform: translateX(100px); opacity: 0; }
     .door.opened .bow-loops { transform: scale(0.5) translateY(50px); opacity: 0; }
 
-    /* Холст для стирания */
+    /* Замочек для закрытых окошек */
+    .lock-overlay {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 50px;
+      z-index: 40; 
+      text-shadow: 0 5px 15px rgba(0,0,0,0.9);
+      pointer-events: none;
+    }
+
     .scratch-canvas {
       position: absolute;
       top: 0; left: 0;
@@ -131,42 +139,17 @@
         <svg class="bow-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="ribV" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#660000"/>
-              <stop offset="20%" stop-color="#ff1a1a"/>
-              <stop offset="50%" stop-color="#b30000"/>
-              <stop offset="80%" stop-color="#ff1a1a"/>
-              <stop offset="100%" stop-color="#4d0000"/>
+              <stop offset="0%" stop-color="#660000"/><stop offset="20%" stop-color="#ff1a1a"/><stop offset="50%" stop-color="#b30000"/><stop offset="80%" stop-color="#ff1a1a"/><stop offset="100%" stop-color="#4d0000"/>
             </linearGradient>
             <linearGradient id="ribH" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#660000"/>
-              <stop offset="20%" stop-color="#ff1a1a"/>
-              <stop offset="50%" stop-color="#b30000"/>
-              <stop offset="80%" stop-color="#ff1a1a"/>
-              <stop offset="100%" stop-color="#4d0000"/>
+              <stop offset="0%" stop-color="#660000"/><stop offset="20%" stop-color="#ff1a1a"/><stop offset="50%" stop-color="#b30000"/><stop offset="80%" stop-color="#ff1a1a"/><stop offset="100%" stop-color="#4d0000"/>
             </linearGradient>
-            <radialGradient id="bowGradL" cx="70%" cy="50%" r="60%">
-              <stop offset="0%" stop-color="#ff3333"/>
-              <stop offset="70%" stop-color="#990000"/>
-              <stop offset="100%" stop-color="#4d0000"/>
-            </radialGradient>
-            <radialGradient id="bowGradR" cx="30%" cy="50%" r="60%">
-              <stop offset="0%" stop-color="#ff3333"/>
-              <stop offset="70%" stop-color="#990000"/>
-              <stop offset="100%" stop-color="#4d0000"/>
-            </radialGradient>
-            <radialGradient id="knotGrad" cx="40%" cy="40%" r="50%">
-              <stop offset="0%" stop-color="#ff4d4d"/>
-              <stop offset="60%" stop-color="#b30000"/>
-              <stop offset="100%" stop-color="#4d0000"/>
-            </radialGradient>
+            <radialGradient id="bowGradL" cx="70%" cy="50%" r="60%"><stop offset="0%" stop-color="#ff3333"/><stop offset="70%" stop-color="#990000"/><stop offset="100%" stop-color="#4d0000"/></radialGradient>
+            <radialGradient id="bowGradR" cx="30%" cy="50%" r="60%"><stop offset="0%" stop-color="#ff3333"/><stop offset="70%" stop-color="#990000"/><stop offset="100%" stop-color="#4d0000"/></radialGradient>
+            <radialGradient id="knotGrad" cx="40%" cy="40%" r="50%"><stop offset="0%" stop-color="#ff4d4d"/><stop offset="60%" stop-color="#b30000"/><stop offset="100%" stop-color="#4d0000"/></radialGradient>
           </defs>
-
-          <g class="ribbon-vertical">
-            <rect x="44" y="0" width="12" height="100" fill="url(#ribV)"/>
-          </g>
-          <g class="ribbon-horizontal">
-            <rect x="0" y="44" width="100" height="12" fill="url(#ribH)"/>
-          </g>
+          <g class="ribbon-vertical"><rect x="44" y="0" width="12" height="100" fill="url(#ribV)"/></g>
+          <g class="ribbon-horizontal"><rect x="0" y="44" width="100" height="12" fill="url(#ribH)"/></g>
           <g class="bow-loops">
             <path d="M 45 50 L 15 90 Q 10 95 15 98 L 35 98 Q 25 80 50 55 Z" fill="url(#bowGradL)" filter="drop-shadow(2px 4px 4px rgba(0,0,0,0.5))"/>
             <path d="M 55 50 L 85 90 Q 90 95 85 98 L 65 98 Q 75 80 50 55 Z" fill="url(#bowGradR)" filter="drop-shadow(-2px 4px 4px rgba(0,0,0,0.5))"/>
@@ -180,7 +163,7 @@
         </svg>
       `;
 
-      // ОБНОВЛЕННЫЙ СПИСОК ПОДАРКОВ ДЛЯ ВТОРОЙ МОДЕЛИ
+      // ВАШ СПИСОК ПОДАРКОВ
       const surprises = [
         "1. Photo: your name written on my chest",
         "2. Exclusive private session + 15 minutes of free control over my toy",
@@ -205,7 +188,6 @@
       const doorWidth = 140;
       const doorHeight = 140;
 
-      // Получаем текущую дату
       const today = new Date();
       const currentMonth = today.getMonth() + 1; 
       const currentDay = today.getDate();
@@ -214,10 +196,15 @@
         const door = document.createElement('div');
         door.className = 'door';
         
-        // Логика блокировки (6 декабря - первое окошко)
-        let isLocked = false;
-        if (currentMonth !== 12 || currentDay < (5 + i)) {
-          isLocked = true;
+        // Логика дат: 6 декабря = 1-е окошко.
+        let isLocked = true;
+        if (currentMonth === 12) {
+          if (currentDay === (5 + i)) {
+            isLocked = false;
+          }
+        }
+
+        if (isLocked) {
           door.classList.add('locked');
         }
 
@@ -228,13 +215,15 @@
         
         const ribbonContainer = document.createElement('div');
         ribbonContainer.className = 'ribbon-container';
-        
-        if (isLocked) {
-          ribbonContainer.innerHTML = `<div style="position:absolute; top:15px; width:100%; text-align:center; font-size:45px;">🔒</div>`;
-        } else {
-          ribbonContainer.innerHTML = bowSVG; 
-        }
+        ribbonContainer.innerHTML = bowSVG; 
         door.appendChild(ribbonContainer);
+
+        if (isLocked) {
+          const lock = document.createElement('div');
+          lock.className = 'lock-overlay';
+          lock.textContent = '🔒';
+          door.appendChild(lock);
+        }
 
         const canvas = document.createElement('canvas');
         canvas.className = 'scratch-canvas';
@@ -260,11 +249,17 @@
         let isDrawing = false;
         let isOpened = false;
 
+        // ИСПРАВЛЕНИЕ БАГА: теперь мы проверяем, открыто ли окошко, 
+        // и если да, то сразу убираем замочек и кремовый слой
         const isOpenedBefore = localStorage.getItem('door_' + i);
         if (isOpenedBefore) {
           ctx.clearRect(0, 0, doorWidth, doorHeight); 
           door.classList.add('opened'); 
           isOpened = true;
+          
+          // Убираем замочек, если он есть
+          const lock = door.querySelector('.lock-overlay');
+          if (lock) lock.remove();
         }
 
         const erase = (e) => {
