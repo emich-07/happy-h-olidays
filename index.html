@@ -165,24 +165,24 @@
 
       // ВАШ СПИСОК ПОДАРКОВ
       const surprises = [
-        "1. Photo: your name written on my chest",
-        "2. Exclusive private session + 15 minutes of free control over my toy",
-        "3. A mention in my Telegram channel",
-        "4. Photo in lingerie",
-        "5. A discount for my club",
-        "6. A request of your (the member’s) choice—within reason",
-        "7. A hot photo",
-        "8. A 1-minute video",
-        "9. 10 days of free access to my Telegram channel",
-        "10. A recording of a private session at no extra cost",
-        "11. 5 minutes of free control over my toy",
-        "12. A discount for my Snapchat",
-        "13. Choice of show: oil show or \"wet\" show",
-        "14. Stylist role (choosing my outfit for the next day’s show)",
-        "15. A 20-minute Telegram call",
-        "16. A discount for my \"Lord\" or \"Prince\" fan club tiers",
-        "17. A lovely compliment",
-        "18. Merry Christmas"
+        "Photo: your name written on my chest",
+        "Exclusive private session + 15 minutes of free control over my toy",
+        "A mention in my Telegram channel",
+        "Photo in lingerie",
+        "A discount for my club",
+        "A request of your (the member’s) choice—within reason",
+        "A hot photo",
+        "A 1-minute video",
+        "10 days of free access to my Telegram channel",
+        "A recording of a private session at no extra cost",
+        "5 minutes of free control over my toy",
+        "A discount for my Snapchat",
+        "Choice of show: oil show or \"wet\" show",
+        "Stylist role (choosing my outfit for the next day’s show)",
+        "A 20-minute Telegram call",
+        "A discount for my \"Lord\" or \"Prince\" fan club tiers",
+        "A lovely compliment",
+        "Merry Christmas"
       ];
 
       const doorWidth = 140;
@@ -196,10 +196,13 @@
         const door = document.createElement('div');
         door.className = 'door';
         
-        // Логика дат: 6 декабря = 1-е окошко.
+        // ЛОГИКА ДАТ: 6 декабря = 1-е окошко. 
+        // Окошко открывается, если текущий день >= (5 + номер окошка).
+        // 7 декабря: 7 >= 6 (открыто 1-е) и 7 >= 7 (открыто 2-е).
+        // И так далее, старые не закрываются.
         let isLocked = true;
         if (currentMonth === 12) {
-          if (currentDay === (5 + i)) {
+          if (currentDay >= (5 + i)) {
             isLocked = false;
           }
         }
@@ -249,15 +252,12 @@
         let isDrawing = false;
         let isOpened = false;
 
-        // ИСПРАВЛЕНИЕ БАГА: теперь мы проверяем, открыто ли окошко, 
-        // и если да, то сразу убираем замочек и кремовый слой
         const isOpenedBefore = localStorage.getItem('door_' + i);
         if (isOpenedBefore) {
           ctx.clearRect(0, 0, doorWidth, doorHeight); 
           door.classList.add('opened'); 
           isOpened = true;
           
-          // Убираем замочек, если он есть
           const lock = door.querySelector('.lock-overlay');
           if (lock) lock.remove();
         }
