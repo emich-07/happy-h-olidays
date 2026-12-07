@@ -85,6 +85,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      transition: transform 0.6s cubic-bezier(0.6, -0.28, 0.735, 0.045), opacity 0.6s ease;
     }
 
     .bow-svg {
@@ -92,14 +93,11 @@
       filter: drop-shadow(0 8px 10px rgba(0,0,0,0.6));
     }
 
-    /* Анимация развязывания банта */
-    .ribbon-vertical { transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease; }
-    .ribbon-horizontal { transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease; }
-    .bow-loops { transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease; }
-
-    .door.opened .ribbon-vertical { transform: translateY(-100px); opacity: 0; }
-    .door.opened .ribbon-horizontal { transform: translateX(100px); opacity: 0; }
-    .door.opened .bow-loops { transform: scale(0.5) translateY(50px); opacity: 0; }
+    /* Анимация развязывания */
+    .door.opened .ribbon-container { 
+      transform: translateY(100px) scale(0.5) rotate(15deg); 
+      opacity: 0; 
+    }
 
     /* Замочек для закрытых окошек */
     .lock-overlay {
@@ -196,10 +194,7 @@
         const door = document.createElement('div');
         door.className = 'door';
         
-        // ЛОГИКА ДАТ: 6 декабря = 1-е окошко. 
-        // Окошко открывается, если текущий день >= (5 + номер окошка).
-        // 7 декабря: 7 >= 6 (открыто 1-е) и 7 >= 7 (открыто 2-е).
-        // И так далее, старые не закрываются.
+        // Логика дат: 6 декабря = 1-е окошко. Старые не закрываются.
         let isLocked = true;
         if (currentMonth === 12) {
           if (currentDay >= (5 + i)) {
